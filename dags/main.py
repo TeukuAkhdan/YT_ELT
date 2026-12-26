@@ -12,7 +12,7 @@ default_args = {
     "depends_on_past": False,
     "email_on_failure": True,
     "email_on_retry": False,
-    "email": ["akkhdansyah@outlook.com"],
+    "email": ["akhdansyah@outlook.com"],
     # "retries": 1,
     # "retry_delay": timedelta(minutes=5),
     "start_date": datetime(2025, 1, 1, tzinfo=local_tz),
