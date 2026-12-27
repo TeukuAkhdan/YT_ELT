@@ -56,6 +56,8 @@ x-airflow-common:
     &airflow-common-env
     # Run tasks as local processes in the Airflow scheduler container.
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    PYTHONPATH: /opt/airflow
     # Use SQLAlchemy to connect to Airflow's metadata Postgres database using the psycopg2 driver
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${METADATA_DATABASE_USERNAME}:${METADATA_DATABASE_PASSWORD}@${POSTGRES_CONN_HOST}:${POSTGRES_CONN_PORT}/${METADATA_DATABASE_NAME}
     # Key for encrypting data
@@ -63,7 +65,6 @@ x-airflow-common:
     # New DAGs are paused by default
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
     # Set to false to remove default DAGs - https://stackoverflow.com/questions/43410836/how-to-remove-default-example-dags-in-airflow
-    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
     # Configure authentication backends. Enable basic & session-based authentication
     AIRFLOW__API__AUTH_BACKENDS: 'airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session'
     # Enable health checks for the scheduler
@@ -90,6 +91,7 @@ x-airflow-common:
   volumes:
     - ./config:/opt/airflow/config
     - ./dags:/opt/airflow/dags
+    - ./Scripts:/opt/airflow/Scripts
     - ./data:/opt/airflow/data
     - ./include:/opt/airflow/include
     - ./logs:/opt/airflow/logs
