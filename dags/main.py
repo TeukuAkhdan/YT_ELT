@@ -13,15 +13,9 @@ default_args = {
     "depends_on_past": False,
     "email_on_failure": False,
     "email_on_retry": False,
-<<<<<<< HEAD
-    "email": ["akhdansyah@outlook.com"],
-    # "retries": 1,
-    # "retry_delay": timedelta(minutes=5),
-=======
     "email": ["akkhdansyah@outlook.com"],
     "retries": 3,
     "retry_delay": timedelta(minutes=1),
->>>>>>> cddfd65 (Refactor ELT pipeline to LocalExecutor and PythonOperator)
     "start_date": datetime(2025, 1, 1, tzinfo=local_tz),
     # "end_date": datetime(2030, 12, 31, tzinfo=local_tz),
 }
