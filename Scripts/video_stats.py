@@ -1,20 +1,17 @@
 import requests
 import os
-# from dotenv import load_dotenv
+from dotenv import load_dotenv
 # load_dotenv(dotenv_path="./.env")
+load_dotenv()
 
 import json
 
 from datetime import date
 
 
-from airflow.decorators import task
-from airflow.models import Variable
 
-
-
-API_KEY = Variable.get("API_KEY")
-CHANNEL_HANDLE = Variable.get("CHANNEL_HANDLE")
+API_KEY = os.getenv("API_KEY")
+CHANNEL_HANDLE = os.getenv("CHANNEL_HANDLE")
 maxResults = 50
 
 def get_playlist_id():
