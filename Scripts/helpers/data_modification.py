@@ -15,19 +15,21 @@ def insert_rows(cur, conn, schema, row):
                 VALUES (%(video_id)s, %(title)s, %(publishAt)s, %(duration)s, %(viewCount)s, %(likeCount)s, %(commentCount)s)
                 """, row
             )
+            conn.commit()
         else:
         
-            video_id = 'video_id'
+            video_id = 'Video_ID'
             cur.execute(
                 f"""INSERT INTO {schema}.{table} ("Video_ID", "Video_Title", "Upload_Date", "Duration", "Video_Views", "Likes_Count", "Comments_Count")
                 VALUES (%(Video_ID)s, %(Video_Title)s, %(Upload_Date)s, %(Duration)s, %(Video_Views)s, %(Likes_Count)s, %(Comments_Count)s)
                 """, row
             ) 
 
-        conn.commit()
+            conn.commit()
 
         logger.info(f"Inserted row with Video_ID: {row[video_id]}")
     except Exception as e:
+        conn.rollback()
         logger.error(f"Error inserting row with Video_ID: {row[video_id]}")
         raise e
 
@@ -55,13 +57,43 @@ def update_rows(cur, conn, schema, row):
         cur.execute(
             f"""
             UPDATE {schema}.{table}
-            SET "Video_Title" = %({video_Title})s,
+            SET "Video_Title" = %({video_title})s,
                 "Video_Views" = %({video_views})s,
                 "Likes_Count" = %({likes_count})s,
                 "Comments_Count" = %({comments_count})s
             where "Video_ID" = %({video_id})s AND "Upload_Date" = %({upload_date})s;
             """, row
         )
+        conn.commit()
 
-        
-            
+        logger.info(f"Updated row with Video_ID: {row[video_id]}")
+
+    except Exception as e:
+        conn.rollback()
+        logger.error(f"Error updating row: {e}")
+        raise
+
+def delete_rows(cur, conn, schema, ids_to_delete):
+
+    if not ids_to_delete:
+        return
+
+    try:
+        cur.execute(
+            f"""
+            DELETE FROM {schema}.{table}
+            WHERE "Video_ID" IN %s;
+            """,
+            (tuple(ids_to_delete),)
+        )
+
+        deleted_count = cur.rowcount
+
+        conn.commit()
+
+        logger.info(f"Deleted {deleted_count} rows from {schema}.{table}")
+
+    except Exception as e:
+        conn.rollback()
+        logger.error(f"Error deleting rows from {schema}.{table}: {e}")
+        raise

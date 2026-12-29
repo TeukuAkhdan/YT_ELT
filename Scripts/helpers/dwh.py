@@ -1,7 +1,7 @@
-from helpers.data_utils import get_conn_cursor, close_conn_cursor, create_schema, create_table, get_video_ids
-from helpers.data_loading import load_data
-from helpers.data_modification import insert_rows, update_rows, delete_rows
-from helpers.data_transformation import transform_data
+from .data_utils import get_conn_cursor, close_conn_cursor, create_schema, create_table, get_video_ids
+from .data_loading import load_data
+from .data_modification import insert_rows, update_rows, delete_rows
+from .data_transformation import transform_data
 
 import logging 
 
@@ -19,18 +19,15 @@ def staging_table():
         YT_data = load_data()
 
         create_schema(schema)
-        create_table(table)
+        create_table(schema)
 
         table_ids = get_video_ids(cur, schema)
 
         for row in YT_data:
-
-            if len(table_ids) == 0:
-                insert_rows(cur, conn, schema, row)
-
+            if row['video_id'] in table_ids:
+                update_rows(cur, conn, schema, row)
             else:
-                if row['video_id'] in table_ids:
-                    update_rows(cur, conn, schema, row)
+                insert_rows(cur, conn, schema, row)
 
         ids_in_json = {row['video_id'] for row in YT_data}
 
@@ -59,13 +56,13 @@ def core_table():
         conn, cur = get_conn_cursor()
 
         create_schema(schema)
-        create_table(table)
+        create_table(schema)
 
         table_ids = get_video_ids(cur, schema)
         
         current_video_ids = set()
 
-        cur.execute(f"select * from stagging.{table}")
+        cur.execute(f"SELECT * FROM staging.{table}")
 
         rows = cur.fetchall()
 
@@ -99,3 +96,22 @@ def core_table():
     finally:
         if conn and cur:
             close_conn_cursor(conn, cur)
+
+# if __name__ == "__main__":
+#     import os
+#     from getpass import getpass
+
+#     os.environ["DWH_LOCAL"] = "1"
+#     os.environ["PGPASSWORD"] = getpass("PostgreSQL password: ")
+
+#     logging.basicConfig(level=logging.INFO)
+
+#     staging_table()
+
+#     core_table()
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+
+    staging_table()
+    core_table()

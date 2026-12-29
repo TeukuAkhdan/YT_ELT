@@ -4,9 +4,11 @@ from airflow import DAG
 import pendulum
 from datetime import datetime, timedelta
 from Scripts.video_stats import extract_video_data, get_playlist_id, get_video_ids, save_to_json
-# from airflow.operators.python import PythonOperator
+from airflow.operators.python import PythonOperator
 from airflow.providers.docker.operators.docker import DockerOperator
+from airflow.operators.trigger_dagrun import TriggerDagRunOperator
 from docker.types import Mount
+from Scripts.helpers.dwh import staging_table, core_table
 
 # Define the local timezone for the DAG
 local_tz = pendulum.timezone("Asia/Jakarta")
@@ -87,6 +89,42 @@ with DAG(
         force_pull=False,
         do_xcom_push=False,
     )
+    
+    trigger_update_db = TriggerDagRunOperator(
+        task_id="trigger_update_db",
+        trigger_dag_id="update_db",
+        wait_for_completion=False,
+    )
+
+    # Task dependencies
+    extract_youtube_data >> trigger_update_db
 
     # # Define dependencies
     # extract_youtube_data
+
+# =====================================================
+# DAG 2: DATA WAREHOUSE PIPELINE
+# =====================================================
+
+with DAG(
+    dag_id="update_db",
+    default_args=default_args,
+    description="Load and transform data into staging and core schemas",
+    max_active_runs=1,
+    dagrun_timeout=timedelta(hours=1),
+    schedule=None,
+    catchup=False,
+) as update_db_dag:
+
+    load_staging = PythonOperator(
+        task_id="load_staging",
+        python_callable=staging_table,
+    )
+
+    load_core = PythonOperator(
+        task_id="load_core",
+        python_callable=core_table,
+    )
+
+    # Task dependencies
+    load_staging >> load_core
